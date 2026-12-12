@@ -31,12 +31,16 @@ Then open http://127.0.0.1:5000/ in a browser.
 
 `data/sample_followups.json` ships with 6 fictional follow-ups (made-up
 contacts and companies), so the board is useful the moment it starts.
+Their dates are anchored to 2026-11-05 in the file and shifted relative
+to today on first run, so the overdue / due-today / upcoming mix below
+shows on any day instead of everything reading overdue.
 Your real follow-up list lives in `data/followups.json`, which is git-ignored
 and never uploaded.
 
 ## Sample output
 
-Board header counts (for 2026-11-05):
+Board header counts (sample seed, any day; dates shown are the
+2026-11-05 anchor example):
 
 ```
 Overdue: 1 | Due today: 1 | Upcoming: 3 | Closed: 1
@@ -53,14 +57,14 @@ id,contact,company,topic,next_followup,status,bucket
 ## Tests
 
 ```bash
-.venv/bin/python test_app.py
+.venv/bin/python -m pytest -q
 ```
 
-Checks that the board loads, the bucket counts are right, adding and
-marking done works, the CSV export is correct, and bad input is rejected
-with 400/404, and classify boundaries (closed / due-today / upcoming)
-are checked directly. All 7 checks pass, and the live server was verified with
-`curl` (HTTP 200 on `/` and `/export.csv`).
+Checks that the board loads with the relative sample mix, adding and
+marking done works, the CSV export is correct, bad input is rejected
+with 400/404, classify boundaries (closed / due-today / upcoming) hold,
+and a malformed JSON store gives a clear 500 message. Tests use a
+temporary data file and never touch your real list.
 
 ## Files
 
@@ -69,7 +73,7 @@ are checked directly. All 7 checks pass, and the live server was verified with
 - `static/style.css` — board styling
 - `data/sample_followups.json` — sample follow-up data
 - `test_app.py` — smoke tests using Flask's test client
-- `requirements.txt` — Flask (pinned)
+- `requirements.txt` — Flask, plus pytest for the tests (pinned)
 
 ## License
 
