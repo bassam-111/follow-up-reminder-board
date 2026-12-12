@@ -59,3 +59,12 @@ assert client.post("/add", data={"contact": "Bad Date", "topic": "x",
                                  "next_followup": "not-a-date"}).status_code == 400
 assert board.classify({"status": "waiting", "next_followup": "2026-02-30"}) == "overdue"
 print("6. invalid date -> 400, bad stored date classified not 500: OK")
+
+# 7. Classify boundaries: closed wins over a past date; today / future split.
+_today = date(2026, 11, 5)
+assert board.classify({"status": "done", "next_followup": "2026-11-01"}, _today) == "closed"
+assert board.classify({"status": "replied", "next_followup": "2026-11-01"}, _today) == "closed"
+assert board.classify({"status": "waiting", "next_followup": "2026-11-05"}, _today) == "due-today"
+assert board.classify({"status": "waiting", "next_followup": "2026-11-06"}, _today) == "upcoming"
+assert board.classify({"status": "waiting", "next_followup": "2026-11-04"}, _today) == "overdue"
+print("7. classify boundaries: OK")

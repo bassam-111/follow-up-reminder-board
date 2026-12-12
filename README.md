@@ -58,7 +58,8 @@ id,contact,company,topic,next_followup,status,bucket
 
 Checks that the board loads, the bucket counts are right, adding and
 marking done works, the CSV export is correct, and bad input is rejected
-with 400/404. All 5 checks pass, and the live server was verified with
+with 400/404, and classify boundaries (closed / due-today / upcoming)
+are checked directly. All 7 checks pass, and the live server was verified with
 `curl` (HTTP 200 on `/` and `/export.csv`).
 
 ## Files
@@ -68,4 +69,8 @@ with 400/404. All 5 checks pass, and the live server was verified with
 - `static/style.css` — board styling
 - `data/sample_followups.json` — sample follow-up data
 - `test_app.py` — smoke tests using Flask's test client
-- `requirements.txt` — Flask >= 3.0
+- `requirements.txt` — Flask (pinned)
+
+## License
+
+MIT — see [LICENSE](LICENSE).
