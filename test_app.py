@@ -51,3 +51,11 @@ print("5. validation errors (400/404): OK")
 items = [i for i in board.load_followups() if i["contact"] != "Test Person"]
 board.save_followups(items)
 print("Cleanup: test row removed. All tests passed.")
+
+# 6. Invalid dates are rejected with 400, not a 500.
+assert client.post("/add", data={"contact": "Bad Date", "topic": "x",
+                                 "next_followup": "2026-02-30"}).status_code == 400
+assert client.post("/add", data={"contact": "Bad Date", "topic": "x",
+                                 "next_followup": "not-a-date"}).status_code == 400
+assert board.classify({"status": "waiting", "next_followup": "2026-02-30"}) == "overdue"
+print("6. invalid date -> 400, bad stored date classified not 500: OK")

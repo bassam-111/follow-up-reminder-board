@@ -45,7 +45,11 @@ def classify(item, today=None):
     today = today or date.today()
     if item["status"] in ("replied", "done"):
         return "closed"
-    due = date.fromisoformat(item["next_followup"])
+    try:
+        due = date.fromisoformat(item["next_followup"])
+    except (ValueError, TypeError):
+        # A stored date that cannot be parsed needs attention, not a 500.
+        return "overdue"
     if due < today:
         return "overdue"
     if due == today:
@@ -85,7 +89,10 @@ def add():
     next_followup = request.form.get("next_followup", "").strip()
     if not contact or not topic or not next_followup:
         abort(400, "Contact, topic and next follow-up date are all required.")
-    date.fromisoformat(next_followup)  # raises ValueError on a bad date
+    try:
+        date.fromisoformat(next_followup)
+    except ValueError:
+        abort(400, "Next follow-up date must be a real date (YYYY-MM-DD).")
     items = load_followups()
     new_id = max((item["id"] for item in items), default=0) + 1
     items.append(
